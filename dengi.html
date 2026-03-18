@@ -44,8 +44,8 @@
             margin-bottom: 10px;
             object-fit: cover;
         }
-        h1 { font-family: 'Martel', serif; margin: 5px 0; font-size: 24px; }
-        p.subtitle { font-weight: 600; margin: 0; font-size: 16px; color: #444; }
+        h1 { font-family: 'Martel', serif; margin: 5px 0; font-size: 24px; color: #8B0000; }
+        p.subtitle { font-weight: 800; margin: 0; font-size: 18px; color: #333; text-transform: uppercase; letter-spacing: 1px; }
 
         .form-area { padding: 25px; }
         .input-group { margin-bottom: 15px; text-align: left; }
@@ -72,8 +72,9 @@
             cursor: pointer;
             box-shadow: 0 5px 15px rgba(139, 0, 0, 0.3);
             transition: 0.3s;
+            margin-top: 10px;
         }
-        .pay-btn:active { transform: scale(0.98); }
+        .pay-btn:hover { background: #660000; }
 
         #success-msg {
             display: none;
@@ -82,6 +83,17 @@
             border-radius: 10px;
             margin-top: 15px;
             text-align: center;
+            border: 1px solid #c3e6cb;
+        }
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
         }
     </style>
 </head>
@@ -89,19 +101,19 @@
 
 <div class="main-card">
     <div class="header-bg">
-        <img src="https://via.placeholder.com/150?text=Devi+Photo" class="devi-photo" alt="Aai Gavdevi">
+        <img src="https://img.freepik.com/premium-vector/hindu-god-goddess-durga-ma-vector-illustration_677428-1006.jpg" class="devi-photo" alt="Aai Gavdevi">
         <h1>🚩 आई गावदेवी प्रसन्न 🚩</h1>
-        <p class="subtitle">संस्थापक गोळिवली पालखी सोहळा २०२६</p>
+        <p class="subtitle">संस्थापक गोळिवली <br> पालखी सोहळा २०२६</p>
     </div>
 
     <div class="form-area">
         <div class="input-group">
             <label>भक्ताचे नाव (Full Name)</label>
-            <input type="text" id="name" placeholder="तुमचे नाव लिहा...">
+            <input type="text" id="name" placeholder="तुमचे पूर्ण नाव टाका">
         </div>
         <div class="input-group">
             <label>मोबाईल नंबर (Mobile)</label>
-            <input type="number" id="mobile" placeholder="९८xxxxxxxx">
+            <input type="number" id="mobile" placeholder="९८XXXXXXXX">
         </div>
         <div class="input-group">
             <label>देणगी रक्कम (Amount ₹)</label>
@@ -111,8 +123,8 @@
         <button class="pay-btn" onclick="processDonation()">देणगी जमा करा व पावती मिळवा</button>
 
         <div id="success-msg">
-            <b style="color: #155724;">धन्यवाद! तुमची देणगी जमा झाली.</b><br><br>
-            <button onclick="generatePDF()" style="background: #28a745; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">PDF पावती डाउनलोड करा</button>
+            <b style="color: #155724; font-size: 18px;">✅ धन्यवाद! देणगी प्राप्त झाली.</b><br>
+            <button class="download-btn" onclick="generatePDF()">📥 पावती डाउनलोड करा (PDF)</button>
         </div>
     </div>
 </div>
@@ -130,23 +142,31 @@
             return;
         }
 
-        userData = { name, mobile, amount, date: new Date().toLocaleDateString('mr-IN'), tid: "GPAY" + Math.floor(100000 + Math.random() * 900000) };
+        // माहिती सेट करणे
+        userData = { 
+            name: name, 
+            mobile: mobile, 
+            amount: amount, 
+            date: new Date().toLocaleDateString('mr-IN'), 
+            tid: "GAV" + Math.floor(100000 + Math.random() * 900000) 
+        };
 
-        // Google Sheet cha URL ithe taka (Step 1 madhla)
+        // तुमची Google Script URL खालीलप्रमाणे आहे
         const scriptURL = 'https://script.google.com/macros/s/AKfycbwWjo_kGLWuHXUwTKsUYy48Bu3j9Zcnl3204JiqAI60WLms5Gzd-YozKk_KQk_Icj0/exec';
 
         try {
-            // Google Sheet la data pathvane
-            await fetch(scriptURL, {
+            // Google Sheet ला डेटा पाठवणे
+            fetch(scriptURL, {
                 method: 'POST',
                 mode: 'no-cors',
                 body: JSON.stringify(userData)
             });
 
+            // यशस्वी मॅसेज दाखवणे
             document.getElementById('success-msg').style.display = 'block';
-            alert("Payment Successful!");
+            document.querySelector('.pay-btn').style.display = 'none';
         } catch (e) {
-            alert("Error: " + e.toString());
+            alert("काहीतरी चूक झाली आहे, पुन्हा प्रयत्न करा.");
         }
     }
 
@@ -154,33 +174,37 @@
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
 
-        // Receipt Design
-        doc.setFillColor(255, 153, 51); // Saffron Header
-        doc.rect(0, 0, 210, 40, 'F');
+        // डिझाईन - भगवा रंग
+        doc.setFillColor(255, 153, 51); 
+        doc.rect(0, 0, 210, 45, 'F');
         
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(22);
         doc.text("AAI GAVDEVI SANSTHAPAK", 105, 20, null, null, "center");
-        doc.setFontSize(14);
-        doc.text("Golivali Palkhi Sohla 2026 - Donation Receipt", 105, 30, null, null, "center");
+        doc.setFontSize(16);
+        doc.text("GOLIVALI PALKHI SOHLA 2026", 105, 32, null, null, "center");
 
         doc.setTextColor(0, 0, 0);
         doc.setFontSize(12);
         doc.text(`Receipt No: ${userData.tid}`, 20, 60);
         doc.text(`Date: ${userData.date}`, 150, 60);
         
-        doc.line(20, 65, 190, 65); // Line
+        doc.setDrawColor(255, 153, 51);
+        doc.setLineWidth(1);
+        doc.line(20, 65, 190, 65);
 
         doc.setFontSize(16);
-        doc.text(`Donor Name: ${userData.name}`, 20, 80);
-        doc.text(`Mobile: ${userData.mobile}`, 20, 95);
-        doc.text(`Amount Received: Rs. ${userData.amount}/-`, 20, 110);
+        doc.text(`Bhakt Name: ${userData.name}`, 20, 85);
+        doc.text(`Mobile: ${userData.mobile}`, 20, 100);
+        doc.setFont("helvetica", "bold");
+        doc.text(`Donation Amount: Rs. ${userData.amount}/-`, 20, 115);
 
-        doc.setDrawColor(255, 153, 51);
-        doc.rect(15, 50, 180, 80); // Border
+        doc.setDrawColor(0, 0, 0);
+        doc.rect(15, 50, 180, 85); 
 
-        doc.setFontSize(10);
-        doc.text("This is an electronically generated receipt.", 105, 145, null, null, "center");
+        doc.setFontSize(12);
+        doc.setTextColor(100);
+        doc.text("Nirmata: Aai Gavdevi Palkhi Sohla Samiti", 105, 150, null, null, "center");
 
         doc.save(`Gavdevi_Receipt_${userData.name}.pdf`);
     }
